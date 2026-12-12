@@ -460,3 +460,8 @@ serviceAccount:
   # The name of the service account to use.
   # If not set and create is true, a name is generated using the fullname template
   name: ""
+
+# Monitor sidecar image (pinned tag, hosted in zot)
+monitor:
+  image: registry.hetzner.dev.dreebot.net:5000/dreebot/monitor:20261203052644-4b612a6
+  pullPolicy: IfNotPresent

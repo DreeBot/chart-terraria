@@ -108,8 +108,8 @@ spec:
               fieldRef:
                 apiVersion: v1
                 fieldPath: metadata.name
-          image: harbor.dev.dreebot.net/monitor/monitor:latest
-          imagePullPolicy: Always
+          image: {{ .Values.monitor.image | quote }}
+          imagePullPolicy: {{ .Values.monitor.pullPolicy }}
           name: monitor
           ports:
           - containerPort: 8000

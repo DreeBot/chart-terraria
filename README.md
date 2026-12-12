@@ -12,13 +12,30 @@ breakages are allowed in major versions.
 [Helm](https://helm.sh) must be installed to use the charts.
 Please refer to Helm's [documentation](https://helm.sh/docs/) to get started.
 
-Once Helm is set up properly, add the repo as follows:
+The charts are published to the DreeBot registry as OCI artifacts (reachable on the DreeBot network):
 
 ```
-helm repo add terraria https://www.seppevolkaerts.be/terraria-helm-charts/
+helm install terraria oci://registry.dreebot.net/dreebot/charts/terraria --version 0.1.16
 ```
 
-You can then run `helm search repo terraria` to see the charts.
+This repository is the source of those charts (`charts/terraria`). There is no Helm repository on GitHub Pages: to publish a
+version, bump `version` in `Chart.yaml`, then `helm package charts/terraria` and `helm push terraria-<version>.tgz
+oci://registry.dreebot.net/dreebot/charts`. Never re-push a version that is already published; bump it.
+
+## TShock plugins
+Plugins can be mounted as OCI images (Kubernetes image volumes). Each image holds the plugin DLL(s) in `mod/plugins/`:
+```yaml
+plugins:
+  images:
+    - name: bagger
+      image: registry.dreebot.net/dreebot/mods/bagger@sha256:...
+    # a library other plugins load is mounted into TShock's bin folder instead (a library left in the plugins folder is not found):
+    - name: abilities
+      image: registry.dreebot.net/dreebot/mods/abilities@sha256:...
+      lib: true
+      dll: Abilities.dll
+```
+An init container copies the DLLs into the plugins folder before the server starts. Chart 0.1.16 and later.
 
 ## Versions
 It is possible to override the Terraria or tShock version that needs to be installed by the chart,

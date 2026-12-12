@@ -260,6 +260,12 @@ plugins:
   # Whether the API version should be checked, disabling this allows older plugins to run
   versionCheck: true
 
+  # TShock plugins delivered as OCI images (Kubernetes image volumes): [{name: bagger, image: "registry/dreebot/mods/bagger@sha256:..."}].
+  # Each image holds the plugin DLL(s) in mod/plugins/. An init container copies them into the plugins folder before the server starts.
+  # A library that other plugins load (not a plugin itself) is marked `lib: true` with its file name in `dll`; it is mounted into TShock's bin
+  # folder, where TShock resolves plugin dependencies (e.g. {name: abilities, image: ..., lib: true, dll: Abilities.dll}).
+  images: []
+
 # Chat
 #  tshock-only
 chat:
@@ -463,5 +469,5 @@ serviceAccount:
 
 # Monitor sidecar image (pinned tag, hosted in zot)
 monitor:
-  image: registry.hetzner.dev.dreebot.net:5000/dreebot/monitor:20261203052644-4b612a6
+  image: registry.dreebot.net:5000/dreebot/monitor:20261203052644-4b612a6
   pullPolicy: IfNotPresent

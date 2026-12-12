@@ -57,6 +57,14 @@ spec:
           {{- end }}
         - name: plugins
           emptyDir: {}
+        - name: libs
+          emptyDir: {}
+        {{- range .Values.plugins.images }}
+        - name: plugin-{{ .name }}
+          image:
+            reference: {{ .image | quote }}
+            pullPolicy: IfNotPresent
+        {{- end }}
         - name: logs
           emptyDir: {}
         - name: config
@@ -71,6 +79,40 @@ spec:
           {{- toYaml $spec | nindent 10 }}
           {{- end }}
         {{- end }}
+        {{- end }}
+        {{- if and (include "terraria.tshock" .) .Values.plugins.images }}
+        - name: copy-plugins
+          {{- include "terraria.toolsImage" . | nindent 10 }}
+          command:
+            - sh
+            - -c
+            - |
+              {{- range .Values.plugins.images }}
+              {{- if .lib }}
+              cp /plugin-src/{{ .name }}/{{ .dll }} /libs/{{ .dll }}
+              {{- else }}
+              cp /plugin-src/{{ .name }}/*.dll /plugins/
+              {{- end }}
+              {{- end }}
+              echo "Copied plugins:"; ls /plugins /libs
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: plugins
+              mountPath: /plugins
+            - name: libs
+              mountPath: /libs
+            {{- range .Values.plugins.images }}
+            - name: plugin-{{ .name }}
+              mountPath: /plugin-src/{{ .name }}
+              subPath: mod/plugins
+              readOnly: true
+            {{- end }}
         {{- end }}
         {{- if include "terraria.tshock" . }}
         - name: copy-tshock-config
@@ -155,6 +197,13 @@ spec:
               mountPath: /home/terraria/server/worlds
             - name: plugins
               mountPath: /home/terraria/server/plugins
+            {{- range .Values.plugins.images }}
+            {{- if .lib }}
+            - name: libs
+              mountPath: /tshock/bin/{{ .dll }}
+              subPath: {{ .dll }}
+            {{- end }}
+            {{- end }}
             - name: logs
               mountPath: /home/terraria/server/logs
             - name: config
